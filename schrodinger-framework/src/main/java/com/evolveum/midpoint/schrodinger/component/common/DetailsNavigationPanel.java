@@ -43,20 +43,6 @@ public class DetailsNavigationPanel<T extends ObjectDetailsPage> extends Compone
         return this;
     }
 
-    /**
-     * Checks that the top-level navigation item with the given name is the active (selected) one.
-     */
-    public DetailsNavigationPanel<T> assertNavItemActive(String name) {
-        String translatedName = Utils.translate(name);
-        SelenideElement nav = getParentElement()
-                .$x(".//div[@data-s-id='navItem' and contains(@class, 'text-truncate')" +
-                        " and contains(text(), '" + translatedName + "')]")
-                .shouldBe(Condition.visible, MidPoint.TIMEOUT_MEDIUM_6_S);
-        boolean active = nav.parent().parent().parent().has(Condition.cssClass("active"));
-        assertion.assertTrue(active, "Navigation panel item '" + name + "' should be active.");
-        return this;
-    }
-
     public SelenideElement selectPanelByName(String... name) {
         SelenideElement nav = null;
         for (String navigationItemName : name) {

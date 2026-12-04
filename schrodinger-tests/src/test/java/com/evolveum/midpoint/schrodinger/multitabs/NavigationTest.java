@@ -18,7 +18,6 @@ package com.evolveum.midpoint.schrodinger.multitabs;
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.WebDriverRunner;
 import com.evolveum.midpoint.schrodinger.AbstractSchrodingerTest;
-import com.evolveum.midpoint.schrodinger.page.user.UserPage;
 import com.evolveum.midpoint.schrodinger.util.ConstantsUtil;
 import com.evolveum.midpoint.schrodinger.util.Utils;
 import com.evolveum.midpoint.xml.ns._public.common.common_3.RoleType;
@@ -176,20 +175,59 @@ public class NavigationTest extends AbstractSchrodingerTest {
      */
     @Test(enabled=false)
     public void test00500duplicatedTabGetsOwnWindowId() {
-        UserPage userPage = showUser(FIRST_TAB_ID, "administrator");
-        userPage.selectBasicPanel();
-        String originalWindowId = userPage.getWindowId();
+        // first tab: users list filtered by Nickname "Ja" (Jaxx, Jay);
+        // the search of the previous tests (e.g. Name "administrator") is reset first
+        tab(FIRST_TAB_ID)
+                .activate()
+                .getBasicPage()
+                .listUsers()
+                .table()
+                .search()
+                .resetBasicSearch()
+                .textInputPanelByItemName("Nickname")
+                .inputValue("Ja")
+                .updateSearch()
+                .and()
+                .assertAllObjectsCountEquals(2);
+        String originalWindowId = basicPage.getWindowId();
 
         tabManager.duplicateTab(FIRST_TAB_ID, SECOND_TAB_ID);
-        UserPage duplicatedUserPage = new UserPage();
-        duplicatedUserPage.assertWindowIdIsNot(originalWindowId);
-        duplicatedUserPage.selectAssignmentsPanel();
+        basicPage.assertWindowIdIsNot(originalWindowId);
 
+        // duplicated tab: set another search (Nickname "JJ")
+        tab(SECOND_TAB_ID)
+                .getBasicPage()
+                .listUsers()
+                .table()
+                .search()
+                .textInputPanelByItemName("Nickname")
+                .inputValue("JJ")
+                .updateSearch()
+                .and()
+                .assertAllObjectsCountEquals(1);
+
+        // first tab keeps its window id and its own search
         tab(FIRST_TAB_ID).activate();
         Selenide.refresh();
-        userPage.assertWindowIdEquals(originalWindowId);
-        userPage.getNavigationPanel()
-                .assertNavItemActive("Basic");
+        basicPage
+                .assertWindowIdEquals(originalWindowId)
+                .listUsers()
+                .table()
+                .search()
+                .assertTextSearchItemValue("Nickname", "Ja")
+                .and()
+                .assertAllObjectsCountEquals(2);
+
+        // duplicated tab keeps its own search
+        tab(SECOND_TAB_ID)
+                .activate()
+                .getBasicPage()
+                .listUsers()
+                .table()
+                .search()
+                .assertTextSearchItemValue("Nickname", "JJ")
+                .and()
+                .assertAllObjectsCountEquals(1);
     }
 
     private String getCurrentWindowId() {

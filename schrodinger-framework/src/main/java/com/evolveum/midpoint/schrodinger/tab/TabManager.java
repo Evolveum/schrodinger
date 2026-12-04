@@ -17,6 +17,7 @@ package com.evolveum.midpoint.schrodinger.tab;
 
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.WebDriverRunner;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WindowType;
 
 import java.util.HashMap;
@@ -47,8 +48,6 @@ import static com.codeborne.selenide.Selenide.open;
  */
 public class TabManager {
 
-    private static final String STATIC_RESOURCE_URL = "/static/midpoint.css";
-
     private final Map<String, String> windowIdHandleMap = new HashMap<>();
 
     public void register(String tabId) {
@@ -65,21 +64,24 @@ public class TabManager {
      * Emulates the browser "Duplicate tab" command, which Selenium can't invoke.
      * A duplicated tab gets a copy of the original tab's sessionStorage (including the midPoint window id)
      * and loads the same URL.
-     * This method does the same in a newly opened tab: it copies the sessionStorage of the source tab
-     * on a static resource page and then opens the URL of the source tab.
+     * This method opens the URL of the source tab with {@code window.open()} from the source tab itself:
+     * the browser then copies the source tab's sessionStorage into the new tab, as the HTML spec requires
+     * for a tab opened by a script without {@code noopener}.
+     * Unlike a real duplicate, the new tab has {@code window.opener} set and no copy of the source tab history.
      * On method return, the new tab stays active.
      */
     public void duplicateTab(String sourceTabId, String newTabId) {
         switchTo(sourceTabId);
-        String url = WebDriverRunner.url();
-        String sessionStorage = Selenide.executeJavaScript("return JSON.stringify(sessionStorage);");
+        WebDriver driver = WebDriverRunner.getWebDriver();
+        Set<String> handlesBefore = driver.getWindowHandles();
 
-        WebDriverRunner.getWebDriver().switchTo().newWindow(WindowType.TAB);
-        open(STATIC_RESOURCE_URL);
-        Selenide.executeJavaScript(
-                "Object.entries(JSON.parse(arguments[0])).forEach(([key, value]) => sessionStorage.setItem(key, value));",
-                sessionStorage);
-        open(url);
+        Selenide.executeJavaScript("window.open(window.location.href, '_blank');");
+        String newHandle = Selenide.Wait().until(d -> d.getWindowHandles().stream()
+                .filter(handle -> !handlesBefore.contains(handle))
+                .findFirst()
+                .orElse(null));
+
+        driver.switchTo().window(newHandle);
         register(newTabId);
     }
 
