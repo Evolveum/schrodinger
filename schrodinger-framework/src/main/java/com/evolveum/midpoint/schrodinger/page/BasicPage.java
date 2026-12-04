@@ -587,6 +587,40 @@ public class BasicPage {
         return this;
     }
 
+    /**
+     * Returns the midPoint window id of the current browser tab (stored in sessionStorage as "w").
+     */
+    public String getWindowId() {
+        return Selenide.executeJavaScript("return sessionStorage.getItem('w');");
+    }
+
+    /**
+     * Checks that the current browser tab has (or within a short time gets) a window id different from
+     * the given one. The id can change after the page load, followed by a page reload, e.g. in a duplicated tab.
+     */
+    public BasicPage assertWindowIdIsNot(String unexpectedWindowId) {
+        boolean changed;
+        try {
+            Selenide.Wait()
+                    .withTimeout(MidPoint.TIMEOUT_MEDIUM_6_S)
+                    .until(driver -> {
+                        String windowId = getWindowId();
+                        return windowId != null && !windowId.equals(unexpectedWindowId);
+                    });
+            changed = true;
+        } catch (org.openqa.selenium.TimeoutException e) {
+            changed = false;
+        }
+        assertion.assertTrue(changed, "Window id of the browser tab should not be " + unexpectedWindowId);
+        Utils.waitForAjaxCallFinish();
+        return this;
+    }
+
+    public BasicPage assertWindowIdEquals(String expectedWindowId) {
+        assertion.assertEquals(getWindowId(), expectedWindowId, "Unexpected window id of the browser tab.");
+        return this;
+    }
+
     public BasicPage assertErrorDoesntExists() {
         assertion.assertFalse($x(".//div[@class='error-page']")
                 .is(Condition.visible), "Feedback message box is present");
