@@ -18,6 +18,7 @@ package com.evolveum.midpoint.schrodinger.multitabs;
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.WebDriverRunner;
 import com.evolveum.midpoint.schrodinger.AbstractSchrodingerTest;
+import com.evolveum.midpoint.schrodinger.page.user.UserPage;
 import com.evolveum.midpoint.schrodinger.util.ConstantsUtil;
 import com.evolveum.midpoint.schrodinger.util.Utils;
 import com.evolveum.midpoint.xml.ns._public.common.common_3.RoleType;
@@ -166,6 +167,29 @@ public class NavigationTest extends AbstractSchrodingerTest {
         Selenide.sleep(2000);
         String windowId = getCurrentWindowId();
         assertion.assertTrue(StringUtils.isNotEmpty(windowId), "Window id should not be empty.");
+    }
+
+    /**
+     * Duplicating a browser tab copies its sessionStorage, including the window id, into the new tab.
+     * The duplicated tab has to get its own window id, otherwise both tabs share one browser tab session.
+     * Covers #13678
+     */
+    @Test
+    public void test00500duplicatedTabGetsOwnWindowId() {
+        UserPage userPage = showUser(FIRST_TAB_ID, "administrator");
+        userPage.selectBasicPanel();
+        String originalWindowId = userPage.getWindowId();
+
+        tabManager.duplicateTab(FIRST_TAB_ID, SECOND_TAB_ID);
+        UserPage duplicatedUserPage = new UserPage();
+        duplicatedUserPage.assertWindowIdIsNot(originalWindowId);
+        duplicatedUserPage.selectAssignmentsPanel();
+
+        tab(FIRST_TAB_ID).activate();
+        Selenide.refresh();
+        userPage.assertWindowIdEquals(originalWindowId);
+        userPage.getNavigationPanel()
+                .assertNavItemActive("Basic");
     }
 
     private String getCurrentWindowId() {
