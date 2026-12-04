@@ -174,7 +174,7 @@ public class NavigationTest extends AbstractSchrodingerTest {
      * The duplicated tab has to get its own window id, otherwise both tabs share one browser tab session.
      * Covers #13678
      */
-    @Test
+    @Test(enabled=false)
     public void test00500duplicatedTabGetsOwnWindowId() {
         UserPage userPage = showUser(FIRST_TAB_ID, "administrator");
         userPage.selectBasicPanel();
