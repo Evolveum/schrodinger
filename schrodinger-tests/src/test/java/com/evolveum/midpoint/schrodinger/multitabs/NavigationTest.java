@@ -173,7 +173,7 @@ public class NavigationTest extends AbstractSchrodingerTest {
      * The duplicated tab has to get its own window id, otherwise both tabs share one browser tab session.
      * Covers #13678
      */
-    @Test(enabled=false)
+    @Test
     public void test00500duplicatedTabGetsOwnWindowId() {
         // first tab: users list filtered by Nickname "Ja" (Jaxx, Jay);
         // the search of the previous tests (e.g. Name "administrator") is reset first
