@@ -43,8 +43,8 @@ public class CredentialsPageTest extends AbstractSchrodingerTest {
                 .passwordTab()
                     .changePasswordPanel()
                         .setOldPasswordValue("Password123")
-                        .setNewPasswordValue("Password1")
-                        .setRepeatPasswordValue("Password1")
+                        .setNewPasswordValue("Schrodinger1")
+                        .setRepeatPasswordValue("Schrodinger1")
                         .changePassword()
                             .assertPasswordPropagationResultSuccess("CredentialsPageTestUser")
                             .and()
@@ -53,7 +53,7 @@ public class CredentialsPageTest extends AbstractSchrodingerTest {
                 .assertSuccess();
         basicPage.loggedUser().logout();
         midPoint.formLogin()
-                .loginWithReloadLoginPage("CredentialsPageTestUser", "Password1")
+                .loginWithReloadLoginPage("CredentialsPageTestUser", "Schrodinger1")
                 .assertUserMenuExist();
     }
 
@@ -61,7 +61,7 @@ public class CredentialsPageTest extends AbstractSchrodingerTest {
     public void test0020changeUserPasswordWrongOldPassword() {
         basicPage.loggedUser().logout();
         midPoint.formLogin()
-                .loginWithReloadLoginPage("CredentialsPageTestUser", "Password1");
+                .loginWithReloadLoginPage("CredentialsPageTestUser", "Schrodinger1");
         basicPage.credentials()
                 .passwordTab()
                     .changePasswordPanel()
@@ -78,7 +78,7 @@ public class CredentialsPageTest extends AbstractSchrodingerTest {
                 .loginWithReloadLoginPage("CredentialsPageTestUser", "passwordNew1");
         basicPage.assertUserMenuDoesntExist();
         midPoint.formLogin()
-                .loginWithReloadLoginPage("CredentialsPageTestUser", "Password1")
+                .loginWithReloadLoginPage("CredentialsPageTestUser", "Schrodinger1")
                 .assertUserMenuExist();
     }
 
@@ -86,11 +86,11 @@ public class CredentialsPageTest extends AbstractSchrodingerTest {
     public void test0030changeUserPasswordNewPasswordDoesntMatch() {
         basicPage.loggedUser().logout();
         midPoint.formLogin()
-                .loginWithReloadLoginPage("CredentialsPageTestUser", "Password1");
+                .loginWithReloadLoginPage("CredentialsPageTestUser", "Schrodinger1");
         basicPage.credentials()
                 .passwordTab()
                     .changePasswordPanel()
-                        .setOldPasswordValue("Password1")
+                        .setOldPasswordValue("Schrodinger1")
                         .setNewPasswordValue("passwordNew1")
                         .setRepeatPasswordValue("passwordNew2")
                 .changePassword()
@@ -103,7 +103,7 @@ public class CredentialsPageTest extends AbstractSchrodingerTest {
                 .loginWithReloadLoginPage("CredentialsPageTestUser", "passwordNew1")
                 .assertUserMenuDoesntExist();
         midPoint.formLogin()
-                .loginWithReloadLoginPage("CredentialsPageTestUser", "Password1")
+                .loginWithReloadLoginPage("CredentialsPageTestUser", "Schrodinger1")
                 .assertUserMenuExist();
     }
 
