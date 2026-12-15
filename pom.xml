@@ -99,10 +99,9 @@
             <name>Internal Releases</name>
             <url>https://nexus.evolveum.com/nexus/repository/releases/</url>
         </repository>
-
         <snapshotRepository>
             <id>evolveum-nexus</id>
-            <name>Internal Releases</name>
+            <name>Internal Snapshots</name>
             <url>https://nexus.evolveum.com/nexus/repository/snapshots/</url>
         </snapshotRepository>
     </distributionManagement>
